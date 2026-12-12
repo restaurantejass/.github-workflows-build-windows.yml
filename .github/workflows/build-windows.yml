@@ -1,36 +1,8 @@
-name: Compilar DueKasir Windows
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build-windows:
-    runs-on: windows-latest
-
-    steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
-
-      - name: Instalar Unzip
-        run: choco install unzip -y
-
-      - name: Configurar Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.24.5"
-          channel: "stable"
-
-      - name: Habilitar escritorio
-        run: flutter config --enable-windows-desktop
-
-      - name: Instalar dependencias
-        run: flutter pub get
-
-      - name: Compilar Windows
-        run: flutter build windows --release
-
-      - name: Subir programa compilado
-        uses: actions/upload-artifact@v4
-        with:
-          name: DueKasir-Windows-Portable
-          path: build/windows/x64/runner/Release/
+- name: Configurar Flutter (Windows)
+        shell: pwsh
+        run: |
+          $flutterZip = "$env:RUNNER_TEMP\flutter_windows_3.24.5-stable.zip"
+          Invoke-WebRequest -Uri "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.24.5-stable.zip" -OutFile $flutterZip
+          Expand-Archive -Path $flutterZip -DestinationPath "C:\flutter" -Force
+          "C:\flutter\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          flutter doctor -v
