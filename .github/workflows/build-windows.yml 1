@@ -1,0 +1,59 @@
+name: Compilar Instalador Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: "stable"
+
+      - name: Habilitar soporte de escritorio Windows
+        run: flutter config --enable-windows-desktop
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Compilar aplicación para Windows
+        run: flutter build windows --release
+
+      - name: Crear script de instalador Inno Setup
+        shell: pwsh
+        run: |
+          @"
+          [Setup]
+          AppName=DueKasir POS
+          AppVersion=1.0
+          DefaultDirName={autopf}\DueKasir
+          DefaultGroupName=DueKasir POS
+          OutputDir=installer
+          OutputBaseFilename=Instalador-DueKasir-Windows
+          Compression=lzma
+          SolidCompression=yes
+          ArchitecturesInstallIn64BitMode=x64compatible
+
+          [Files]
+          Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\DueKasir POS"; Filename: "{app}\duekasir.exe"
+          Name: "{commondesktop}\DueKasir POS"; Filename: "{app}\duekasir.exe"
+          "@ | Out-File -FilePath installer.iss -Encoding utf8
+
+      - name: Generar Instalador .exe
+        run: iscc installer.iss
+
+      - name: Subir Instalador de Windows listo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instalador-DueKasir-Windows
+          path: installer/Instalador-DueKasir-Windows.exe
