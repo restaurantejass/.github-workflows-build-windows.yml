@@ -21,11 +21,14 @@ jobs:
           Expand-Archive -Path $zipPath -DestinationPath $installDir -Force
           echo "$installDir\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Verificar Flutter
-        run: flutter doctor -v
-
       - name: Habilitar soporte de escritorio Windows
         run: flutter config --enable-windows-desktop
+
+      - name: Regenerar configuración nativa de Windows para VS 2022
+        shell: pwsh
+        run: |
+          if (Test-Path "windows") { Remove-Item -Recurse -Force "windows" }
+          flutter create --platforms=windows .
 
       - name: Descargar dependencias
         run: flutter pub get
