@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path "windows") { Remove-Item -Recurse -Force "windows" }
-          flutter create --platforms=windows .
+          flutter create --platforms=windows --project-name duekasir .
 
       - name: Descargar dependencias
         run: flutter pub get
