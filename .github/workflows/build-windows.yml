@@ -11,10 +11,13 @@ jobs:
       - name: Descargar código del repositorio
         uses: actions/checkout@v4
 
-      - name: Configurar Flutter (PowerShell)
+      - name: Configurar Flutter (Última versión estable)
         shell: pwsh
         run: |
-          $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.24.5-stable.zip"
+          $releases = Invoke-RestMethod -Uri "https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json"
+          $stableHash = $releases.current_release.stable
+          $latestStable = $releases.releases | Where-Object { $_.hash -eq $stableHash } | Select-Object -First 1
+          $url = "$($releases.base_url)/$($latestStable.archive)"
           $zipPath = "$env:RUNNER_TEMP\flutter.zip"
           $installDir = "C:\flutter"
           Invoke-WebRequest -Uri $url -OutFile $zipPath
@@ -24,7 +27,7 @@ jobs:
       - name: Habilitar soporte de escritorio Windows
         run: flutter config --enable-windows-desktop
 
-      - name: Regenerar configuración nativa de Windows para VS 2022
+      - name: Regenerar configuración nativa de Windows
         shell: pwsh
         run: |
           if (Test-Path "windows") { Remove-Item -Recurse -Force "windows" }
